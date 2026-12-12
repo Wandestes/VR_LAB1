@@ -34,15 +34,16 @@ public class AssemblyPartController : MonoBehaviour
 
     public void OnGrabbed()
     {
+        // Завжди повертаємо нормальну фізику при захопленні
+        rb.isKinematic = false;
+        rb.useGravity = true;
+
         if (!isPlaced)
             return;
 
         isPlaced = false;
 
         transform.SetParent(null, true);
-
-        rb.isKinematic = false;
-        rb.useGravity = true;
 
         if (slotMaterial != null)
             slotMaterial.color = originalColor;
@@ -67,6 +68,13 @@ public class AssemblyPartController : MonoBehaviour
         }
         else
         {
+            // Якщо не потрапили в зону снапу — деталь має вільно падати
+            if (!isPlaced)
+            {
+                rb.isKinematic = false;
+                rb.useGravity = true;
+            }
+
             if (statusText != null)
                 statusText.text = "Розмістіть деталь ближче до паза.";
         }

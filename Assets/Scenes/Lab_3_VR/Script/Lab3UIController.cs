@@ -9,6 +9,7 @@ public class Lab3UIController : MonoBehaviour
     [SerializeField] private GameObject mainPanel;
     [SerializeField] private GameObject settingsPanel;
     [SerializeField] private GameObject wizardPanel;
+    [SerializeField] private GameObject networkDashboard;
 
     [Header("Settings")]
     [SerializeField] private Toggle soundToggle;
@@ -58,6 +59,15 @@ public class Lab3UIController : MonoBehaviour
     private int score = 0;
     private bool wizardFinished = false;
 
+    [Header("Network Telemetry")]
+    [SerializeField]
+    private NetworkTelemetryClient networkTelemetryClient;
+
+    [SerializeField]
+    private string reportUserId = "student-01";
+
+    private float wizardStartTime;
+
     private void Start()
     {
         soundToggle.isOn = PlayerPrefs.GetInt("Lab3_Sound", 1) == 1;
@@ -73,6 +83,7 @@ public class Lab3UIController : MonoBehaviour
         mainPanel.SetActive(false);
         settingsPanel.SetActive(true);
         wizardPanel.SetActive(false);
+        networkDashboard.SetActive(false);
 
         resultText.gameObject.SetActive(false);
         nextButton.interactable = false;
@@ -95,8 +106,19 @@ public class Lab3UIController : MonoBehaviour
     public void ShowSettingsPanel()
     {
         mainPanel.SetActive(true);
+
         settingsPanel.SetActive(true);
         wizardPanel.SetActive(false);
+        networkDashboard.SetActive(false);
+    }
+
+    public void ShowWeatherPanel()
+    {
+        mainPanel.SetActive(true);
+
+        settingsPanel.SetActive(false);
+        wizardPanel.SetActive(false);
+        networkDashboard.SetActive(true);
     }
 
     public void UpdateBrightnessText(float value)
@@ -141,13 +163,17 @@ public class Lab3UIController : MonoBehaviour
     public void StartWizard()
     {
         mainPanel.SetActive(true);
+
         settingsPanel.SetActive(false);
         wizardPanel.SetActive(true);
+        networkDashboard.SetActive(false);
 
         currentQuestion = 0;
         selectedAnswer = -1;
         score = 0;
         wizardFinished = false;
+
+        wizardStartTime = Time.realtimeSinceStartup;
 
         ShowQuestion();
     }
@@ -263,5 +289,26 @@ public class Lab3UIController : MonoBehaviour
         PlayerPrefs.SetInt("Lab3_LastScore", score);
         PlayerPrefs.SetInt("Lab3_TotalQuestions", questions.Length);
         PlayerPrefs.Save();
+        float duration =
+            Time.realtimeSinceStartup - wizardStartTime;
+
+        int errors = questions.Length - score;
+
+        if (networkTelemetryClient != null)
+        {
+            networkTelemetryClient.SendWizardReport(
+                reportUserId,
+                duration,
+                score,
+                questions.Length,
+                errors
+            );
+        }
+        else
+        {
+            Debug.LogWarning(
+                "NetworkTelemetryClient is not assigned!"
+            );
+        }
     }
 }
