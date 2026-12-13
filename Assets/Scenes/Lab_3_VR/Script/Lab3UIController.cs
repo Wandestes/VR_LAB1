@@ -10,6 +10,7 @@ public class Lab3UIController : MonoBehaviour
     [SerializeField] private GameObject settingsPanel;
     [SerializeField] private GameObject wizardPanel;
     [SerializeField] private GameObject networkDashboard;
+    [SerializeField] private GameObject anchorPanel;
 
     [Header("Settings")]
     [SerializeField] private Toggle soundToggle;
@@ -84,6 +85,7 @@ public class Lab3UIController : MonoBehaviour
         settingsPanel.SetActive(true);
         wizardPanel.SetActive(false);
         networkDashboard.SetActive(false);
+        anchorPanel.SetActive(false);
 
         resultText.gameObject.SetActive(false);
         nextButton.interactable = false;
@@ -110,6 +112,7 @@ public class Lab3UIController : MonoBehaviour
         settingsPanel.SetActive(true);
         wizardPanel.SetActive(false);
         networkDashboard.SetActive(false);
+        anchorPanel.SetActive(false);
     }
 
     public void ShowWeatherPanel()
@@ -119,6 +122,17 @@ public class Lab3UIController : MonoBehaviour
         settingsPanel.SetActive(false);
         wizardPanel.SetActive(false);
         networkDashboard.SetActive(true);
+        anchorPanel.SetActive(false);
+    }
+
+    public void ShowAnchorPanel()
+    {
+        mainPanel.SetActive(true);
+
+        settingsPanel.SetActive(false);
+        wizardPanel.SetActive(false);
+        networkDashboard.SetActive(false);
+        anchorPanel.SetActive(true);
     }
 
     public void UpdateBrightnessText(float value)
